@@ -1,6 +1,21 @@
 etudiants = []
 filieres = ("GELO","SRT","DevWeb")
 
+def afficher_menu():
+    print("\n================================")
+    print("       GESTION DES ETUDIANTS")
+    print("================================")
+
+    print("1. Ajouter un etudiant")
+    print("2. Afficher les etudiants")
+    print("3. Rechercher un etudiant")
+    print("4. Enregistrer les notes")
+    print("5. Afficher le bulletin d'un etudiant")
+    print("6. Afficher les statistiques")
+    print("7. Quitter")
+
+    print("================================")
+
 def ajouter_etudiant(matricule):
 
     print("\n==== INSCRIPTION D'UN ETUDIANT ====")
@@ -52,7 +67,7 @@ def ajouter_etudiant(matricule):
         print("Filiere :", filiere)
 
     else:
-        print("Erreur : l'etudiant doit avoir au moins 16 ans")
+        print("\nErreur : l'etudiant doit avoir au moins 16 ans")
 
 def afficher_etudiants():
 
@@ -72,9 +87,9 @@ def afficher_etudiants():
             print("Filiere :", etudiant["filiere"])
             
 def nombre_etudiant(): 
-    print("Le nombre d'etudiants enregistre est :", len(etudiants))
+    print("Le nombre d'etudiants :", len(etudiants))
 
-def rechercher_etudiant_par_matricule(matricule):
+def recherche_par_matricule(matricule):
 
     print("\n==== RECHERCHE D'UN ETUDIANT ====")
 
@@ -92,7 +107,7 @@ def rechercher_etudiant_par_matricule(matricule):
 
     print("Aucun etudiant trouve avec ce matricule")
     
-def afficher_par_indice(indice):
+def recherche_par_indice(indice):
     if 0 <= indice < len(etudiants):
         etudiant = etudiants[indice]
         print("\nEtudiant trouve !")
@@ -106,6 +121,7 @@ def afficher_par_indice(indice):
     else:
         print("Indice invalide")
 
+    
 def verifier_etudiant(matricule):
     trouver = False
     
@@ -119,6 +135,7 @@ def verifier_etudiant(matricule):
         print("Aucun etudiant trouve avec ce matricule")
         
 def trier_etudiants():
+    
     print("\n==== TRI DES ETUDIANTS ====")
     print("1. Trier par nom")
     print("2. Trier par filiere")
@@ -133,7 +150,7 @@ def trier_etudiants():
         case _:
             print("Option invalide")
 
-def enregistrer_notes(matricule):
+def saisir_notes(matricule):
     print("\n==== ENREGISTREMENT DES NOTES ====")
 
     for etudiant in etudiants:
@@ -157,17 +174,16 @@ def enregistrer_notes(matricule):
                 
                 etudiant["notes"] = note
                 
-                moyenne = sum(notes) / len(notes)
-                etudiant["moyenne"] = moyenne
+                moyenne = lambda notes : sum(notes.values()) / len(notes)
+                etudiant["moyenne"] = moyenne(note)
                 
                 print("Notes enregistrees avec succes !")
-                print("Moyenne de l'etudiant :", moyenne)
-                
+                print("Moyenne de l'etudiant :", moyenne(note))
                 return
             
     print("Aucun etudiant trouve avec ce matricule")
     
-def afficher_bulletin(matricule):
+def generer_bulletin(matricule):
     for etudiant in etudiants:
         if etudiant["matricule"] == matricule:
             
@@ -195,23 +211,66 @@ def afficher_bulletin(matricule):
                 
         else:
             print("Aucun etudiant trouve avec ce matricule")
+            
+def statistiques_classe():
+    
+    print("===============================")
+    print("  STATISTIQUES DES ETUDIANTS")
+    print("===============================")
+    
+    if len(etudiants) == 0:
+        print("Aucun etudiant enregistre")
+        return
+    
+    total_evalues = 0
+    total_admis = 0
+    total_ajournes = 0
+    somme_moyenne = 0
+    moyenne_classe = 0
+    meilleure_moyenne = 0
+    plus_faible = 20
+    
+    for e in etudiants :
+        if e["moyenne"] is not None:
+            total_evalues += 1
+            somme_moyenne += e["moyenne"]
+            
+            if e["moyenne"] >= 10:
+                total_admis += 1
+            else:
+                total_ajournes += 1
+                
+            if e["moyenne"] > meilleure_moyenne:
+                meilleure_moyenne = e["moyenne"]
+            
+            if e["moyenne"] < plus_faible:
+                plus_faible = e["moyenne"]
+                
+    if total_evalues > 0:
+        moyenne_classe = somme_moyenne / total_evalues
+    else:
+        moyenne_classe = 0
+    
+    # Affichage
+    nombre_etudiant()
+    print("Etudiants evalues :", total_evalues)
+    print("Etudiants admis :", total_admis)
+    print("Etudiants ajournes :", total_ajournes)
+    print("\nMoyenne de la classe :", moyenne_classe)
+    print("Meilleure moyenne :", meilleure_moyenne)
+    print("Plus faible moyenne :", plus_faible)
+    
+    for e in etudiants:
+        if e["moyenne"] is not None and e["moyenne"] >= 15:
+            print(f"{e['nom']} {e['prenom']} : {e['moyenne']}")
+            
+    print("================================")
+    
 while True:
 
-    print("\n================================")
-    print("       GESTION DES ETUDIANTS")
-    print("================================")
+    afficher_menu()
 
-    print("1. Ajouter un etudiant")
-    print("2. Afficher les etudiants")
-    print("3. Rechercher un etudiant")
-    print("4. Enregistrer les notes")
-    print("5. Afficher le bulletin d'un etudiant")
-    print("6. Afficher les statistiques")
-    print("7. Quitter")
-
-    print("================================")
-
-    choix = input("Veuillez choisir une option (1-7) : ")
+    choix = input("Votre choix : ")
 
     match choix:
 
@@ -226,11 +285,14 @@ while True:
             nombre_etudiant()
 
             sous_choix = input("Choisissez une option (1-2) : ")
+            
             if sous_choix == "1":
                 afficher_etudiants()
+                
             elif sous_choix == "2":
                 indice = int(input("Entrez l'indice de l'etudiant : "))
-                afficher_par_indice(indice)
+                recherche_par_indice(indice)
+                
             else:
                 print("Option invalide.")
 
@@ -243,25 +305,25 @@ while True:
             
             if sous_choix == "1":
                 matricule = input("\nEntrez le matricule de l'etudiant a rechercher : ")
-                rechercher_etudiant_par_matricule(matricule)
+                recherche_par_matricule(matricule)
                 
             elif sous_choix == "2":
                 indice = int(input("Entrez l'indice de l'etudiant : "))
-                afficher_par_indice(indice)
+                recherche_par_indice(indice)
                 
             else:
                 print("Option invalide")
 
         case "4":
             matricule = input("\nEntrez le matricule : ")
-            enregistrer_notes(matricule)
+            saisir_notes(matricule)
 
         case "5":
             matricule = input("Entrez le matricule : ")
-            afficher_bulletin(matricule)
+            generer_bulletin(matricule)
 
         case "6":
-            afficher_statistiques()
+            statistiques_classe()
 
         case "7":
             print("\nFermeture du programme !")
